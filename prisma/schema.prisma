@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Auth {
+  id         String    @id @default(uuid())
+  email      String?    
+  username   String?  
+  password   String
+  totp_key   Bytes?
+  last_login DateTime?
+  uid        String?   @unique
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+}
+
+model Session {
+  id                  String    @id
+  expires_at          DateTime
+  user_id             String?
+}
+
+model User {
+  id         String     @id @default(uuid())
+  username   String      @unique
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+  auth_id    String?     @unique
+}
+
+model Message {
+  id         Int    @id @default(autoincrement())
+  content    String
+  sender_id  String
+  room_id    String
+  created_at DateTime  @default(now())
+}
+
+model Room {
+  id         Int    @id @default(autoincrement())
+  name       String
+  created_at DateTime  @default(now())
+}
+
+model Connection {
+  id         Int    @id @default(autoincrement())
+  user_id    String
+  room_id    String
+  created_at DateTime  @default(now())
+}
